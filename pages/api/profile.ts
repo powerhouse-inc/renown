@@ -2,10 +2,11 @@ import { NextApiRequest, NextApiResponse } from 'next/types'
 import { allowCors } from '../../utils/allow-cors'
 import { GraphQLClient } from 'graphql-request'
 import { DEFAULT_DRIVE_ID } from '../../utils/constants'
+import { profileDisplayName } from '../../lib/profile-identity'
+import { profileAvatarUrl } from '../../utils/profile-avatar-url'
 
 const SWITCHBOARD_ENDPOINT =
-  process.env.NEXT_PUBLIC_SWITCHBOARD_ENDPOINT ||
-  'https://switchboard.renown.vetra.io/graphql'
+  process.env.NEXT_PUBLIC_SWITCHBOARD_ENDPOINT || 'https://switchboard.renown.vetra.io/graphql'
 
 const GET_PROFILE_QUERY = `
     query ($input: RenownUsersInput!) {
@@ -16,6 +17,9 @@ const GET_PROFILE_QUERY = `
             updatedAt
             userImage
             username
+            displayName
+            handle
+            avatar
         }
     }
 `
@@ -32,8 +36,26 @@ interface Profile {
   documentId: string
   ethAddress: string
   updatedAt: string
-  userImage?: string
-  username?: string
+  userImage?: string | null
+  username?: string | null
+  displayName?: string | null
+  handle?: string | null
+  avatar?: string | null
+}
+
+/** The profile with `name` and `avatarUrl`: what renown.id shows, ready to use and never empty. */
+function present({ avatar, ...profile }: Profile) {
+  return {
+    ...profile,
+    name: profileDisplayName({
+      displayName: profile.displayName ?? null,
+      handle: profile.handle ?? null,
+      username: profile.username ?? null,
+      ethAddress: profile.ethAddress,
+      documentId: profile.documentId,
+    }),
+    avatarUrl: profileAvatarUrl({ ...profile, avatar }),
+  }
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -65,7 +87,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       const data = await client.request<{ renownUsers: Profile[] }>(GET_PROFILE_QUERY, { input })
 
       // Return first result or null
-      const profile = data.renownUsers.length > 0 ? data.renownUsers[0] : null
+      const profile = data.renownUsers.length > 0 ? present(data.renownUsers[0]) : null
       res.status(200).json({ profile })
     } catch (e) {
       console.error('Failed to fetch profile:', e)
