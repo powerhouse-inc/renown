@@ -28,3 +28,15 @@ export function identicon(seed: string): Identicon {
   }
   return { color: `hsl(${h % 360} 70% 55%)`, cells }
 }
+
+/** The identicon as an inline SVG image, for a page that has only an `<img>`. */
+export function identiconDataUrl(seed: string): string {
+  const { color, cells } = identicon(seed)
+  const rects = cells
+    .map((filled, i) =>
+      filled ? `<rect x="${i % 5}" y="${Math.floor(i / 5)}" width="1" height="1"/>` : '',
+    )
+    .join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 5" fill="${color}" shape-rendering="crispEdges">${rects}</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
