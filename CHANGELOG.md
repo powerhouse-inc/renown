@@ -1,3 +1,9 @@
+## 1.27.0 (2026-12-30)
+
+* ci: a release tool that runs on our Node ([e94502b](https://github.com/powerhouse-inc/renown/commit/e94502b))
+* fix(deps): Next.js 16.4.6 and sharp 0.35 ([c3e5f75](https://github.com/powerhouse-inc/renown/commit/c3e5f75))
+* feat(api): the profile carries the name and picture renown.id shows ([ae66317](https://github.com/powerhouse-inc/renown/commit/ae66317))
+
 ## 1.26.0 (2026-11-12)
 
 * feat(orgs): follow verified-domain website links and list organisations in the sitemap ([89d08d5](https://github.com/powerhouse-inc/renown/commit/89d08d5))
