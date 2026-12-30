@@ -7,11 +7,6 @@ const nextConfig: NextConfig = {
     outputFileTracingIncludes: {
         "/api/og": ["./assets/fonts/Inter-Regular.ttf", "./assets/fonts/Inter-SemiBold.ttf"],
     },
-    images: {
-        remotePatterns: [
-            { protocol: "https", hostname: "euc.li" },
-        ],
-    },
     webpack: (config) => {
         config.resolve.fallback = { fs: false, net: false, tls: false };
         config.resolve.alias = {
